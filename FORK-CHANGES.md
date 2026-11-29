@@ -15,7 +15,7 @@ The fork exists so the server installs from a branch we control (`git_repo_url`)
 if one becomes unavoidable. Any such change must be approved first, kept in new files of our own, and wired in with
 the fewest possible upstream lines. Every touched upstream file is listed below with its reason.
 
-Base tag: **13.3**
+Base tag: **e3f5a99c1446**
 
 ## Files on top of the base tag
 
