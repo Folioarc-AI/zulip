@@ -1,0 +1,18 @@
+# FolioArc fork: the branch may only touch the files FORK-CHANGES.md lists (tools/folioarc-fork-scope).
+name: folioarc-fork-scope
+on:
+  push:
+    branches: [folioarc]
+  pull_request:
+    branches: [folioarc]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git fetch --tags --force https://github.com/zulip/zulip.git
+      - run: ./tools/folioarc-fork-scope
