@@ -6,7 +6,8 @@ export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
 base=$(sed -n 's/^Base tag: \*\*\(.*\)\*\*$/\1/p' FORK-CHANGES.md)
 [ -n "$base" ] || { echo "FORK-CHANGES.md has no 'Base tag: **<tag>**' line"; exit 1; }
-git rev-parse -q --verify "refs/tags/$base" >/dev/null || git fetch -q --depth=1 https://github.com/zulip/zulip.git "refs/tags/$base:refs/tags/$base"
+# The base is a release tag (normally) or any commit (a rebase test onto upstream main).
+git rev-parse -q --verify "$base^{commit}" >/dev/null || git fetch -q https://github.com/zulip/zulip.git "refs/tags/$base:refs/tags/$base"
 allowed=$(sed -n 's/^| `\([^`]*\)` |.*/\1/p' FORK-CHANGES.md | sort -u)
 touched=$(git diff --name-only "$base" HEAD | sort -u)
 extra=$(comm -13 <(echo "$allowed") <(echo "$touched"))
