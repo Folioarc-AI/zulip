@@ -27,6 +27,15 @@ Base tag: **13.3**
 
 Upstream lines edited: **0**.
 
+## Point the server at this fork (once, after installing the release tarball)
+
+A fresh install's `/etc/zulip/zulip.conf` has no `[deployment]` section. Append it rather than inserting under one:
+
+```bash
+printf '\n[deployment]\ngit_repo_url = https://github.com/Folioarc-AI/zulip.git\n' >> /etc/zulip/zulip.conf
+/home/zulip/deployments/current/scripts/upgrade-zulip-from-git folioarc
+```
+
 ## Upgrade to a new Zulip tag
 
 ```bash
