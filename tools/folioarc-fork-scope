@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# FolioArc fork scope check: the branch may only differ from its base tag (FORK-CHANGES.md "Base tag") in the files
+# FORK-CHANGES.md lists in its table (first column, in backticks). Exit 1 and name every other file.
+set -euo pipefail
+export LC_ALL=C
+cd "$(git rev-parse --show-toplevel)"
+base=$(sed -n 's/^Base tag: \*\*\(.*\)\*\*$/\1/p' FORK-CHANGES.md)
+[ -n "$base" ] || { echo "FORK-CHANGES.md has no 'Base tag: **<tag>**' line"; exit 1; }
+git rev-parse -q --verify "refs/tags/$base" >/dev/null || git fetch -q --depth=1 https://github.com/zulip/zulip.git "refs/tags/$base:refs/tags/$base"
+allowed=$(sed -n 's/^| `\([^`]*\)` |.*/\1/p' FORK-CHANGES.md | sort -u)
+touched=$(git diff --name-only "$base" HEAD | sort -u)
+extra=$(comm -13 <(echo "$allowed") <(echo "$touched"))
+if [ -n "$extra" ]; then
+  echo "Files changed against $base that FORK-CHANGES.md does not list:"; echo "$extra"; exit 1
+fi
+echo "fork scope OK: $(echo "$touched" | grep -c .) file(s) on top of $base, all listed in FORK-CHANGES.md"
